@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SnowClear - Smart Booking Input Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 32px;
+        }
+
+        /* Smart Booking Input Styles */
+        .smart-input-container {
+            margin-bottom: 32px;
+        }
+
+        .smart-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            border: 2px solid #bfdbfe;
+            border-radius: 12px;
+            background: linear-gradient(to right, #eff6ff, #e0e7ff);
+            transition: all 0.2s;
+        }
+
+        .smart-input-wrapper:focus-within {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .sparkles-icon {
+            width: 24px;
+            height: 24px;
+            color: #3b82f6;
+            flex-shrink: 0;
+        }
+
+        .smart-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 16px;
+            color: #1a202c;
+        }
+
+        .smart-input::placeholder {
+            color: #9ca3af;
+        }
+
+        .smart-input:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .submit-btn {
+            padding: 8px 16px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 60px;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            background: #1d4ed8;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .smart-input-hint {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 8px;
+            margin-left: 4px;
+        }
+
+        /* Form Styles */
+        .form-section {
+            padding-top: 24px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="time"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .submit-form-btn {
+            width: 100%;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 8px;
+        }
+
+        .submit-form-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .success-message {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Book Snow Removal</h1>
+
+        <!-- Success Message -->
+        <div class="success-message" id="successMessage">
+            ✅ Form auto-filled! Review and submit below.
+        </div>
+
+        <!-- Smart Booking Input -->
+        <div class="smart-input-container">
+            <div class="smart-input-wrapper">
+                <svg class="sparkles-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                </svg>
+                <input 
+                    type="text" 
+                    id="smartInput" 
+                    class="smart-input" 
+                    placeholder='Try: "Clear my driveway tomorrow morning"'
+                    disabled
+                />
+                <button class="submit-btn" id="submitBtn" onclick="handleSmartSubmit()" disabled>
+                    <span id="btnText">Go</span>
+                    <div class="spinner" id="spinner" style="display: none;"></div>
+                </button>
+            </div>
+            <p class="smart-input-hint">Describe what you need in plain English</p>
+        </div>
+
+        <!-- Booking Form -->
+        <div class="form-section">
+            <form id="bookingForm" onsubmit="handleFormSubmit(event)">
+                <div class="form-group">
+                    <label for="service">Service Type</label>
+                    <select id="service" name="service">
+                        <option value="">Select service...</option>
+                        <option value="driveway">Driveway</option>
+                        <option value="sidewalk">Sidewalk</option>
+                        <option value="full_property">Full Property</option>
+                        <option value="parking_lot">Parking Lot</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" name="date" />
+                </div>
+
+                <div class="form-group">
+                    <label for="time">Preferred Time</label>
+                    <input type="time" id="time" name="time" />
+                </div>
+
+                <div class="form-group">
+                    <label for="snowDepth">Snow Depth (inches)</label>
+                    <input 
+                        type="number" 
+                        id="snowDepth" 
+                        name="snowDepth" 
+                        placeholder="Estimated depth"
+                        min="0"
+                    />
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="urgent" name="urgent" />
+                    <label for="urgent" style="margin: 0;">Emergency service needed</label>
+                </div>
+
+                <button type="submit" class="submit-form-btn">Find Providers</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Enable input and button (in real app, this would check for API key)
+        document.getElementById('smartInput').disabled = false;
+        document.getElementById('submitBtn').disabled = false;
+
+        // Handle smart input submission
+        async function handleSmartSubmit() {
+            const input = document.getElementById('smartInput');
+            const btn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            const spinner = document.getElementById('spinner');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            // Show loading state
+            btn.disabled = true;
+            input.disabled = true;
+            btnText.style.display = 'none';
+            spinner.style.display = 'block';
+
+            try {
+                // In a real app, this would call your API endpoint
+                // For demo purposes, we'll simulate the response
+                const response = await simulateAIParse(message);
+                
+                if (response && !response.error) {
+                    fillForm(response);
+                    showSuccess();
+                    input.value = '';
+                } else {
+                    alert('Could not parse request. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+            } finally {
+                // Reset loading state
+                btn.disabled = false;
+                input.disabled = false;
+                btnText.style.display = 'block';
+                spinner.style.display = 'none';
+            }
+        }
+
+        // Simulate AI parsing (replace with actual API call)
+        async function simulateAIParse(message) {
+            // Simulate API delay
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            // Simple pattern matching for demo (real app uses AI)
+            const lower = message.toLowerCase();
+            const response = {
+                service: null,
+                date: null,
+                time: null,
+                snowDepth: null,
+                urgent: false
+            };
+
+            // Extract service type
+            if (lower.includes('driveway')) response.service = 'driveway';
+            else if (lower.includes('sidewalk')) response.service = 'sidewalk';
+            else if (lower.includes('full property') || lower.includes('entire property')) response.service = 'full_property';
+            else if (lower.includes('parking')) response.service = 'parking_lot';
+
+            // Extract date
+            if (lower.includes('tomorrow')) {
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                response.date = tomorrow.toISOString().split('T')[0];
+            } else if (lower.includes('today')) {
+                response.date = new Date().toISOString().split('T')[0];
+            }
+
+            // Extract time
+            const timeMatch = message.match(/(\d{1,2})\s*(am|pm|:)/i);
+            if (timeMatch) {
+                let hours = parseInt(timeMatch[1]);
+                const period = lower.includes('pm') ? 'pm' : 'am';
+                if (period === 'pm' && hours !== 12) hours += 12;
+                if (period === 'am' && hours === 12) hours = 0;
+                response.time = `${hours.toString().padStart(2, '0')}:00`;
+            } else if (lower.includes('morning')) {
+                response.time = '09:00';
+            } else if (lower.includes('afternoon')) {
+                response.time = '14:00';
+            }
+
+            // Extract snow depth
+            const depthMatch = message.match(/(\d+)\s*(inch|inches|"|'')/i);
+            if (depthMatch) {
+                response.snowDepth = parseInt(depthMatch[1]);
+            }
+
+            // Check for urgent
+            if (lower.includes('emergency') || lower.includes('urgent') || lower.includes('asap')) {
+                response.urgent = true;
+            }
+
+            return response;
+        }
+
+        // Fill form with parsed data
+        function fillForm(data) {
+            if (data.service) {
+                document.getElementById('service').value = data.service;
+            }
+            if (data.date) {
+                document.getElementById('date').value = data.date;
+            }
+            if (data.time) {
+                document.getElementById('time').value = data.time;
+            }
+            if (data.snowDepth) {
+                document.getElementById('snowDepth').value = data.snowDepth;
+            }
+            if (data.urgent) {
+                document.getElementById('urgent').checked = true;
+            }
+        }
+
+        // Show success message
+        function showSuccess() {
+            const msg = document.getElementById('successMessage');
+            msg.classList.add('show');
+            setTimeout(() => {
+                msg.classList.remove('show');
+            }, 3000);
+        }
+
+        // Handle form submission
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const data = Object.fromEntries(formData);
+            console.log('Form submitted:', data);
+            alert('Form submitted! Check console for data.\n\n' + JSON.stringify(data, null, 2));
+        }
+
+        // Allow Enter key to submit smart input
+        document.getElementById('smartInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSmartSubmit();
+            }
+        });
+    </script>
+</body>
+</html>
+
